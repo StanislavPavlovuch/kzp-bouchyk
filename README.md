@@ -422,5 +422,5 @@ java -cp target/maven-actions-hello-4.0.0-all.jar ua.lpnu.kzp.setup.TrainingStre
 
 - [Код проєкту](https://github.com/StanislavPavlovuch/kzp-bouchyk)
 - Issues ЛР № 4: [#25](https://github.com/StanislavPavlovuch/kzp-bouchyk/issues/25) – [#32](https://github.com/StanislavPavlovuch/kzp-bouchyk/issues/32)
-- Після локальних тестів потрібно завершити PR, зелений CI на трьох ОС, JAR-артефакти й тег `v4.0.0`.
+- [PR #33](https://github.com/StanislavPavlovuch/kzp-bouchyk/pull/33), [CI #47](https://github.com/StanislavPavlovuch/kzp-bouchyk/actions/runs/46663635492) — success на Ubuntu, Windows, macOS, 3 JAR-артефакти. Git-тег `v4.0.0` — після merge.
 - Детальна таблиця «цикл → Stream API» і контрольні питання — в `REPORT.md`.
