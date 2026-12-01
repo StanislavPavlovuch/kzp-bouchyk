@@ -2,6 +2,7 @@ package ua.lpnu.kzp.setup;
 
 import java.util.Locale;
 import java.util.Objects;
+import java.util.OptionalInt;
 
 /**
  * Спільна модель спортивного тренування.
@@ -20,10 +21,41 @@ public sealed class Training implements LoadCalculable
     private final int minutes;
     private final double distanceKm;
     private final int calories;
+    private final Integer pulse; // null — дані про пульс відсутні у старому CSV.
 
-    /** Створює тренування з перевіркою спільних інваріантів. */
+    /**
+     * Створює тренування у старому п'ятиколонковому форматі без пульсу.
+     * Цей конструктор зберігає API лабораторних робіт № 2–3.
+     *
+     * @param date дата у форматі ISO для нових потокових запитів
+     * @param kind вид спорту
+     * @param minutes тривалість у хвилинах
+     * @param distanceKm дистанція в кілометрах
+     * @param calories витрачені калорії
+     */
     public Training(String date, String kind, int minutes,
                     double distanceKm, int calories) {
+        this(date, kind, minutes, distanceKm, calories, (Integer) null);
+    }
+
+    /**
+     * Створює тренування з окремо виміряним пульсом для ЛР № 4.
+     * Ніякі дані пульсу не виводяться з калорій; CSV лишається незмінним.
+     *
+     * @param date дата тренування
+     * @param kind вид спорту
+     * @param minutes тривалість у хвилинах
+     * @param distanceKm дистанція в кілометрах
+     * @param calories витрачені калорії
+     * @param pulse виміряний пульс в ударах за хвилину (додатне число)
+     */
+    public Training(String date, String kind, int minutes,
+                    double distanceKm, int calories, int pulse) {
+        this(date, kind, minutes, distanceKm, calories, Integer.valueOf(pulse));
+    }
+
+    private Training(String date, String kind, int minutes,
+                     double distanceKm, int calories, Integer pulse) {
         if (date == null || date.isBlank() || kind == null || kind.isBlank()) {
             throw new IllegalArgumentException("порожнє обов'язкове поле.");
         }
@@ -33,11 +65,15 @@ public sealed class Training implements LoadCalculable
         if (!Double.isFinite(distanceKm)) {
             throw new IllegalArgumentException("дистанція має бути скінченним числом.");
         }
+        if (pulse != null && pulse.intValue() <= 0) {
+            throw new IllegalArgumentException("пульс має бути додатним числом.");
+        }
         this.date = date.trim();
         this.kind = kind.trim();
         this.minutes = minutes;
         this.distanceKm = distanceKm;
         this.calories = calories;
+        this.pulse = pulse;
     }
 
     /**
@@ -86,6 +122,16 @@ public sealed class Training implements LoadCalculable
     /** Повертає витрачені калорії. */
     public final int getCalories() { return calories; }
 
+    /**
+     * Повертає виміряний пульс, якщо його задано окремо.
+     * Старий п'ятиколонковий CSV не містить пульсу, тому результат порожній.
+     *
+     * @return OptionalInt із пульсом або OptionalInt.empty()
+     */
+    public final OptionalInt getPulse() {
+        return pulse == null ? OptionalInt.empty() : OptionalInt.of(pulse.intValue());
+    }
+
     /** Категорія базового тренування, якщо вид не класифікований. */
     public TrainingKind getTrainingKind() { return TrainingKind.OTHER; }
 
@@ -99,7 +145,7 @@ public sealed class Training implements LoadCalculable
     }
 
     /**
-     * Логічна рівність за конкретним класом і всіма полями CSV.
+     * Логічна рівність за класом, CSV-полями та необов’язковим пульсом.
      * Різні підтипи не стають рівними через однакові значення полів.
      */
     @Override
@@ -115,13 +161,14 @@ public sealed class Training implements LoadCalculable
                 && Double.compare(distanceKm, that.distanceKm) == 0
                 && calories == that.calories
                 && date.equals(that.date)
-                && kind.equals(that.kind);
+                && kind.equals(that.kind)
+                && Objects.equals(pulse, that.pulse);
     }
 
     /** Хеш-код використовує ті самі компоненти, що й equals. */
     @Override
     public final int hashCode() {
-        return Objects.hash(getClass(), date, kind, minutes, distanceKm, calories);
+        return Objects.hash(getClass(), date, kind, minutes, distanceKm, calories, pulse);
     }
 
     /** Зберігає текстове подання лабораторної № 2 без змін. */

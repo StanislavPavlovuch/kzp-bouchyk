@@ -18,6 +18,7 @@ main
 java/lab01
 java/lab02
 java/lab03
+java/lab04
 ```
 
 Зміни додаються до `main` через Pull Request.
@@ -40,7 +41,7 @@ java/lab03
 Поточна версія:
 
 ```text
-3.0.0
+4.0.0
 ```
 
 ## Збірка і перевірка
@@ -72,25 +73,25 @@ java/lab03
 Після збірки створюється:
 
 ```text
-target/maven-actions-hello-3.0.0-all.jar
+target/maven-actions-hello-4.0.0-all.jar
 ```
 
 ## Запуск
 
 ```bash
-java -jar target/maven-actions-hello-3.0.0-all.jar
+java -jar target/maven-actions-hello-4.0.0-all.jar
 ```
 
 Перевірка версії:
 
 ```bash
-java -jar target/maven-actions-hello-3.0.0-all.jar --version
+java -jar target/maven-actions-hello-4.0.0-all.jar --version
 ```
 
 Результат:
 
 ```text
-maven-actions-hello 3.0.0
+maven-actions-hello 4.0.0
 ```
 
 ## Аргументи командного рядка
@@ -382,3 +383,44 @@ java -cp target/maven-actions-hello-3.0.0-all.jar ua.lpnu.kzp.setup.TrainingLoad
 - JAR-артефакти: `jar-ubuntu-latest-40`, `jar-windows-latest-40`, `jar-macos-latest-40` (розділ Artifacts у run #40).
 - Фактичний результат: 34 JUnit-тести; SpotBugs — 0 помилок; Maven — BUILD SUCCESS.
 - Git-тег після merge: `v3.0.0`.
+## Лабораторна робота № 4 — Stream API (варіант 2)
+
+**Версія:** `4.0.0`; **Java:** 21; **предметна область:** спортивні тренування. Нові запити розміщено в `TrainingStreamQueries`, а приклад роботи — в `TrainingStreamDemo`.
+
+### Незмінність даних попередніх лабораторних
+
+Попередній формат `date;kind;minutes;distanceKm;calories` та `data/input.csv` не змінюються. Після звичайного `java -jar` зовнішній звіт залишається тим самим: 3 коректні записи, 155 хв, 32.00 км, 620 калорій. Попередній поліморфний розрахунок із ЛР № 3 також залишається 623.00 у.о. (максимум 328.00).
+
+**Відмінність методички:** варіант 2 ЛР № 4 вимагає статистику *пульсу*, хоча в ЛР № 1–3 зберігалося поле `calories`. Тому для нових об'єктів додано **необов'язковий вимір пульсу** через перевантажені конструктори (6-й аргумент). П'ятиаргументні конструктори, CSV та `toString()` збережені без змін. `Training.getPulse()` повертає `OptionalInt`; старі CSV-об'єкти мають `OptionalInt.empty()`. Пульс для восьми демонстраційних записів є **навчальним набором**, не обчислюється з калорій і не претендує на фактичні фізіологічні вимірювання.
+
+### Перевірка й запуск
+
+```bash
+./mvnw clean test
+./mvnw clean verify
+./mvnw clean package
+java -jar target/maven-actions-hello-4.0.0-all.jar
+java -jar target/maven-actions-hello-4.0.0-all.jar --version
+java -cp target/maven-actions-hello-4.0.0-all.jar ua.lpnu.kzp.setup.TrainingLoadDemo
+java -cp target/maven-actions-hello-4.0.0-all.jar ua.lpnu.kzp.setup.TrainingStreamDemo
+```
+
+### П'ять Stream-запитів і Optional
+
+| Метод | Конвеєр | Результат |
+|---|---|---|
+| `lastingAtLeast45Minutes` | `filter` → `map` → `toList` | `List<Training>`, тривалість ≥ 45 хв |
+| `distances` | `map` → `toList` | `List<Double>`, дистанції |
+| `distanceByActivity` | `groupingBy` + `summingDouble` | `Map<String,Double>`, сума дистанцій за текстовим видом спорту |
+| `pulseStatistics` | `filter` + `summarizingInt` | `IntSummaryStatistics`, тільки задані виміри пульсу |
+| `topByDistanceAndDate` | `sorted(reversed().thenComparing())` → `limit` → `toList` | top-N: км ↓, дата ↑ |
+| `findFirstByDate` | `filter` → `findFirst` | `Optional<Training>`, перший запис за датою |
+
+Окремо перевірено `distinct` на рівних об'єктах. Методи не змінюють вхідну колекцію. Для `N<0` породжується `IllegalArgumentException`, `N=0` дає порожній список, `N>size` повертає всі записи.
+
+### Репозиторій і підтвердження
+
+- [Код проєкту](https://github.com/StanislavPavlovuch/kzp-bouchyk)
+- Issues ЛР № 4: [#25](https://github.com/StanislavPavlovuch/kzp-bouchyk/issues/25) – [#32](https://github.com/StanislavPavlovuch/kzp-bouchyk/issues/32)
+- Після локальних тестів потрібно завершити PR, зелений CI на трьох ОС, JAR-артефакти й тег `v4.0.0`.
+- Детальна таблиця «цикл → Stream API» і контрольні питання — в `REPORT.md`.

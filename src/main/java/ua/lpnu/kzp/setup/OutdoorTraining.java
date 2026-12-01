@@ -8,6 +8,12 @@ public final class OutdoorTraining extends Training {
         super(date, kind, minutes, distanceKm, calories);
     }
 
+    /** Створює тренування просто неба з явно заданим пульсом. */
+    public OutdoorTraining(String date, String kind, int minutes,
+                          double distanceKm, int calories, int pulse) {
+        super(date, kind, minutes, distanceKm, calories, pulse);
+    }
+
     /** Повертає категорію OUTDOOR. */
     @Override
     public TrainingKind getTrainingKind() {
