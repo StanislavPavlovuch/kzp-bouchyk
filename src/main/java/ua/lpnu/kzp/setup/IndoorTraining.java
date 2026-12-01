@@ -8,6 +8,12 @@ public final class IndoorTraining extends Training {
         super(date, kind, minutes, distanceKm, calories);
     }
 
+    /** Створює тренування в приміщенні з явно заданим пульсом. */
+    public IndoorTraining(String date, String kind, int minutes,
+                          double distanceKm, int calories, int pulse) {
+        super(date, kind, minutes, distanceKm, calories, pulse);
+    }
+
     /** Повертає категорію INDOOR. */
     @Override
     public TrainingKind getTrainingKind() {
