@@ -487,13 +487,15 @@ java -cp target/maven-actions-hello-5.0.0-all.jar ua.lpnu.kzp.setup.TrainingLoad
 java -cp target/maven-actions-hello-5.0.0-all.jar ua.lpnu.kzp.setup.TrainingStreamDemo
 ```
 
-Очікувані значення: **57 попередніх + 52 нові = 109 JUnit-тестів** (фактичну Maven-кількість потрібно підтвердити запуском); `9` експортованих і `9` відновлених записів; `Round-trip equals: true`; старий звіт: `3`, `155`, `32.00`, `620`; навантаження: `623.00`.
+**Фактично підтверджено на macOS:** **57 попередніх + 52 нові = 109 JUnit-тестів**, `BUILD SUCCESS`, SpotBugs без дефектів. Демонстраційні результати: `9` експортованих і `9` відновлених записів; `Round-trip equals: true`; старий звіт: `3`, `155`, `32.00`, `620`; навантаження: `623.00`.
 
 ### GitHub
 
 - Репозиторій: https://github.com/StanislavPavlovuch/kzp-bouchyk
 - Гілка: `java/lab05`
 - [Issues #34–#40](https://github.com/StanislavPavlovuch/kzp-bouchyk/issues?q=is%3Aissue+Lab05)
-- Після локального `verify`: Pull Request з `Closes #34`–`Closes #40`, CI на Ubuntu, Windows, macOS, три JAR-артефакти; після merge — анотований тег `v5.0.0`.
+- [Pull Request #41](https://github.com/StanislavPavlovuch/kzp-bouchyk/pull/41) з `Closes #34`–`Closes #40`.
+- [CI #55](https://github.com/StanislavPavlovuch/kzp-bouchyk/actions/runs/47188243285) — success на Ubuntu, Windows і macOS; артефакти `jar-ubuntu-latest-55`, `jar-windows-latest-55`, `jar-macos-latest-55`.
+- Після merge — анотований тег `v5.0.0`.
 
 **Наступний Python-блок:** ЛР6 очікує заголовок `date,kind,duration,distance,pulse`. Підготовлений без втрати даних `data/lab06_python_input.csv` можна використати як вхідний набір Python-проєкту; Java-експортер і попередні дані залишаються незмінними.
