@@ -19,6 +19,7 @@ java/lab01
 java/lab02
 java/lab03
 java/lab04
+java/lab05
 ```
 
 Зміни додаються до `main` через Pull Request.
@@ -41,7 +42,7 @@ java/lab04
 Поточна версія:
 
 ```text
-4.0.0
+5.0.0
 ```
 
 ## Збірка і перевірка
@@ -73,25 +74,25 @@ java/lab04
 Після збірки створюється:
 
 ```text
-target/maven-actions-hello-4.0.0-all.jar
+target/maven-actions-hello-5.0.0-all.jar
 ```
 
 ## Запуск
 
 ```bash
-java -jar target/maven-actions-hello-4.0.0-all.jar
+java -jar target/maven-actions-hello-5.0.0-all.jar
 ```
 
 Перевірка версії:
 
 ```bash
-java -jar target/maven-actions-hello-4.0.0-all.jar --version
+java -jar target/maven-actions-hello-5.0.0-all.jar --version
 ```
 
 Результат:
 
 ```text
-maven-actions-hello 4.0.0
+maven-actions-hello 5.0.0
 ```
 
 ## Аргументи командного рядка
@@ -424,3 +425,77 @@ java -cp target/maven-actions-hello-4.0.0-all.jar ua.lpnu.kzp.setup.TrainingStre
 - Issues ЛР № 4: [#25](https://github.com/StanislavPavlovuch/kzp-bouchyk/issues/25) – [#32](https://github.com/StanislavPavlovuch/kzp-bouchyk/issues/32)
 - [PR #33](https://github.com/StanislavPavlovuch/kzp-bouchyk/pull/33), [CI #47](https://github.com/StanislavPavlovuch/kzp-bouchyk/actions/runs/46663635492) — success на Ubuntu, Windows, macOS, 3 JAR-артефакти. Git-тег `v4.0.0` — після merge.
 - Детальна таблиця «цикл → Stream API» і контрольні питання — в `REPORT.md`.
+
+---
+
+## Лабораторна робота № 5 — Repository<T>, винятки та CSV (варіант 2)
+
+**Версія продукту:** `5.0.0` (одне джерело істини — `pom.xml`). **Java:** 21. **Предметна область:** спортивні тренування, варіант №2. **Рівень:** 3 без завдань із зірочкою.
+
+### Нові класи
+
+| Клас | Відповідальність |
+|---|---|
+| `Repository<T>` | типобезпечне додавання, незмінний знімок `all()`, `find(Predicate<? super T>)` |
+| `DataStorageException` | checked exception із повідомленням та першопричиною |
+| `@CsvColumn` | runtime-анотація поля, назва CSV-заголовка |
+| `CsvExporter` | універсальний рефлексивний експорт довільного класу з анотованими полями |
+| `CsvParser` | документний parser: CSV із комою, лапками, multiline, CRLF/LF/CR |
+| `TrainingRecord` | окрема модель ЛР5 із `date`, `kind`, `durationMinutes`, `distanceKm`, `pulse` |
+| `TrainingCsvStorage` | предметний імпорт із перевіркою заголовка та ланцюга причин |
+| `TrainingArchiveDemo` | 9 прикладів; `Repository` → CSV → об'єкти → `equals` |
+
+Важливо: попередній `Training` і `data/input.csv` **не змінюються**. Старий CSV `date;kind;minutes;distanceKm;calories` зберігається для ЛР1–4. У новому `TrainingRecord` пульс — **окреме виміряне/навчальне значення**, а не калорії.
+
+### Формат нового CSV
+
+Фізичний порядок CSV визначає **сортування Java-імен полів**, а не порядок їх оголошення:
+
+```text
+дата,дистанція,тривалість,вид,пульс
+2026-09-10,8.5,45,Біг,152
+```
+
+Останній навчальний запис містить кому, подвійні лапки й перенесення рядка всередині поля `вид`. Цей запис залишається **одним логічним CSV-записом** після round-trip. Текстове кодування — UTF-8, роздільники записів — канонічні `CRLF` на всіх трьох ОС; парсер також читає `LF` і `CR`. Приклад повного файла: `data/lab05_training_records.csv`. Також підготовлено `data/lab06_python_input.csv` з англомовними назвами стовпців для майбутньої ЛР6; це окремий вхідний набір, а не заміна Java-експортера.
+
+### Встановлення та перевірки macOS/Linux
+
+**Рекомендований один запуск:** у чистій теці `KZP` (VS Code Terminal) після розпакування архіву у Downloads виконайте:
+
+```bash
+bash ~/Downloads/KZP_Lab05_ready/run_lab05.sh
+```
+
+Скрипт сам оновлює `main`, переходить у вже створену на GitHub гілку `java/lab05`, встановлює файли, запускає Maven verify і демонстрацію round-trip. Він **не робить коміт та push** без перевірки результату.
+
+**Окремі команди для повторних перевірок:**
+
+```bash
+./mvnw clean test
+./mvnw clean verify
+./mvnw clean package
+java -jar target/maven-actions-hello-5.0.0-all.jar --version
+java -cp target/maven-actions-hello-5.0.0-all.jar ua.lpnu.kzp.setup.TrainingArchiveDemo
+cat target/data/training-records.csv
+```
+
+Старі режими:
+
+```bash
+java -jar target/maven-actions-hello-5.0.0-all.jar
+java -cp target/maven-actions-hello-5.0.0-all.jar ua.lpnu.kzp.setup.TrainingLoadDemo
+java -cp target/maven-actions-hello-5.0.0-all.jar ua.lpnu.kzp.setup.TrainingStreamDemo
+```
+
+**Фактично підтверджено на macOS:** **57 попередніх + 52 нові = 109 JUnit-тестів**, `BUILD SUCCESS`, SpotBugs без дефектів. Демонстраційні результати: `9` експортованих і `9` відновлених записів; `Round-trip equals: true`; старий звіт: `3`, `155`, `32.00`, `620`; навантаження: `623.00`.
+
+### GitHub
+
+- Репозиторій: https://github.com/StanislavPavlovuch/kzp-bouchyk
+- Гілка: `java/lab05`
+- [Issues #34–#40](https://github.com/StanislavPavlovuch/kzp-bouchyk/issues?q=is%3Aissue+Lab05)
+- [Pull Request #41](https://github.com/StanislavPavlovuch/kzp-bouchyk/pull/41) з `Closes #34`–`Closes #40`.
+- [CI #55](https://github.com/StanislavPavlovuch/kzp-bouchyk/actions/runs/47188243285) — success на Ubuntu, Windows і macOS; артефакти `jar-ubuntu-latest-55`, `jar-windows-latest-55`, `jar-macos-latest-55`.
+- Після merge — анотований тег `v5.0.0`.
+
+**Наступний Python-блок:** ЛР6 очікує заголовок `date,kind,duration,distance,pulse`. Підготовлений без втрати даних `data/lab06_python_input.csv` можна використати як вхідний набір Python-проєкту; Java-експортер і попередні дані залишаються незмінними.
