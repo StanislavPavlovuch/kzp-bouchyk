@@ -15,7 +15,7 @@
 | Поліморфний список `Training` у пам'яті | Додаткове типобезпечне `Repository<TrainingRecord>` із незмінними знімками |
 | Старий CSV `date;kind;minutes;distanceKm;calories` | Старий CSV без змін + окремий CSV із пульсом за варіантом №2 |
 | Stream API, Optional, попередні тести | Додаткові `@CsvColumn`, рефлексивний `CsvExporter`, `CsvParser`, `TrainingCsvStorage` |
-| ЛР4 мала 57 JUnit-тестів, зелені CI-матриці | Додано 52 нові JUnit-тести; перевірка Maven/CI фіксується після фактичного запуску |
+| ЛР4 мала 57 JUnit-тестів, зелені CI-матриці | Додано 52 нові JUnit-тести; 109 тестів успішно перевірено Maven на macOS та CI на трьох ОС |
 
 ## 4. Repository<T>
 
@@ -78,7 +78,7 @@
 
 ## 11. Тестування
 
-Попередній підтверджений стан: **57 JUnit-тестів ЛР1–4**. Додано **52 JUnit-тести** у п'яти нових тестових класах. Локально Java 21 скомпільовано, 52 сценарії пройшли через тестовий стенд із JUnit-сумісними твердженнями; Maven-сукупність **очікувано 109 тестів**, фактичний результат `./mvnw clean verify` і SpotBugs буде внесено після запуску на macOS/CI.
+Попередній підтверджений стан: **57 JUnit-тестів ЛР1–4**. Додано **52 JUnit-тести** у п'яти нових тестових класах. **Фактична перевірка 03.12.2026 на macOS:** `./mvnw clean verify` — `BUILD SUCCESS`, 109 тестів без невдалих перевірок (перший запуск мав тимчасовий `NoClassDefFoundError` для `DurationDistance`, усунений повторною чистою компіляцією). SpotBugs 4.10.5.0 — 0 bugs, 0 errors, 0 warnings. [CI #55](https://github.com/StanislavPavlovuch/kzp-bouchyk/actions/runs/47188243285) — success на Ubuntu, Windows, macOS, три JAR-артефакти.
 
 Нові тести покривають `Repository`, анотацію, рефлексію (у т.ч. інший тип і суперклас), quoted comma, escaped quote, multiline, пусті поля, BOM, CRLF/LF/CR, порожній та header-only CSV, malformed header, число/дату, `cause`, файлові помилки, overwrite, незмінність результатів і регресію ЛР3/4. **Не можна вважати статичний аналіз SpotBugs підтвердженим до реального Maven verify.**
 
@@ -95,7 +95,7 @@ java -cp target/maven-actions-hello-5.0.0-all.jar ua.lpnu.kzp.setup.TrainingArch
 cat target/data/training-records.csv
 ```
 
-Після push GitHub Actions перевіряє на `ubuntu-latest`, `windows-latest`, `macos-latest`, виконує `verify` й публікує JAR. Посилання на **фактично успішний** CI та назви трьох артефактів додаються після проходження запуску.
+GitHub Actions [run #55](https://github.com/StanislavPavlovuch/kzp-bouchyk/actions/runs/47188243285) — **успішний** на `ubuntu-latest`, `windows-latest`, `macos-latest`: виконано `verify` й опубліковано три артефакти — `jar-ubuntu-latest-55`, `jar-windows-latest-55`, `jar-macos-latest-55`. Вихідний код, JUnit-тести й конфігурація CI повторно перевіряються також після змін документації.
 
 ## 13. GitHub Issues і Pull Request
 
@@ -109,7 +109,7 @@ cat target/data/training-records.csv
 | [#39](https://github.com/StanislavPavlovuch/kzp-bouchyk/issues/39) | тести, регресія, SpotBugs | усі 57 + нові тести |
 | [#40](https://github.com/StanislavPavlovuch/kzp-bouchyk/issues/40) | документація, версія, CI | JAR, README, REPORT, Git-тег |
 
-Робоча гілка `java/lab05` створена від `main`. Pull Request із `Closes #34`–`Closes #40` відкривається після завантаження перевіреної реалізації. Після зеленого CI — злиття до `main` і **анотований тег `v5.0.0`**.
+Робоча гілка `java/lab05` створена від `main`. [Pull Request #41](https://github.com/StanislavPavlovuch/kzp-bouchyk/pull/41) містить `Closes #34`–`Closes #40`; локальні тести й [CI #55](https://github.com/StanislavPavlovuch/kzp-bouchyk/actions/runs/47188243285) успішні. Після повторної перевірки остаточного коміту документації — злиття до `main`, автоматичне закриття Issues і **анотований тег `v5.0.0`**.
 
 ## 14. Порівняння стану й регресія
 
@@ -124,11 +124,11 @@ cat target/data/training-records.csv
 | Manager | планування частин ЛР5 | Issues #34–#40 |
 | Developer | варіанти реалізації та структура компонентів | `Repository`, експортер, імпортер |
 | Validator | крайові CSV-сценарії й round-trip | 52 нові JUnit-тести |
-| DevOps | Maven, SpotBugs, CI, JAR | команди й перевірки після фактичного запуску |
+| DevOps | Maven, SpotBugs, CI, JAR | 109 тестів, чистий SpotBugs, CI #55 на трьох ОС |
 | Reviewer | аналіз винятків та універсальності | відсутність поглинутих помилок і прив'язки до домену |
 | Documenter | README, REPORT, пояснення | цей файл і зразки CSV |
 
-Враховано рекомендації щодо детермінованого порядку, явного UTF-8, окремої предметної моделі й ланцюга причин. Не реалізовано завдання із зірочкою (JSON, кеш reflection), оскільки виконую обов'язковий 3-й рівень. Зауваження та реальні виправлення після локальних Maven-перевірок будуть уточнені в кінцевій редакції.
+Враховано рекомендації щодо детермінованого порядку, явного UTF-8, окремої предметної моделі й ланцюга причин. Не реалізовано завдання із зірочкою (JSON, кеш reflection), оскільки виконую обов'язковий 3-й рівень. У процесі перевірки усунено тимчасовий збій завантаження класу `DurationDistance` повторною чистою компіляцією; кінцева збірка успішна.
 
 ## 16. Відповіді на контрольні питання
 
