@@ -2,8 +2,7 @@
 
 **Предмет:** Кросплатформні засоби програмування. **Варіант:** 2, спортивні тренування.
 **Складність:** рівень 3. **Середовище:** macOS, VS Code; Python >=3.11.
-**Статус:** вихідний код і тести підготовлено; локальну та GitHub-перевірки заповнювати
-тільки за фактичними результатами на комп'ютері/у GitHub.
+**Статус:** ЛР №6 виконана й перевірена на macOS: 36 passed, Ruff пройдено, wheel перевірено в чистому venv. PR #48 злитий до `main`, Issues #42–#47 закриті, тег `v6.0.0` опубліковано. Python CI #2: Success для Ubuntu, Windows і macOS; 3 wheel-артефакти.
 
 ## 1. Мета
 
@@ -128,40 +127,61 @@ python -m build --wheel
 python scripts/verify_wheel.py
 ```
 
-## 11. GitHub Actions, Issues та PR
+## 11. GitHub Actions, Issues та PR — перевірений підсумок
 
-Python CI: `../../.github/workflows/python-ci.yml` — матриця Ubuntu/Windows/macOS,
-Python 3.12, pytest, Ruff, wheel, незалежна інсталяція та 3 artifacts.
-Локальна й віддалена перевірка не вважається виконаною без журналу.
-Зіставлення Issues наведено в `ISSUES_AND_PR.md` (чернетки, номери поки не присвоєні).
+За скриншотами локального запуску й GitHub (11.12.2026) отримано такі фактичні результати:
 
-| Контроль | Статус/доказ |
+| Контроль | Результат |
 |---|---|
-| Попередній запуск Linux / Python 3.13.5 | 36 pytest passed (перевірено під час створення архіву) |
-| macOS pytest | заповнити після запуску |
-| ruff check / format | заповнити після запуску |
-| wheel + clean venv | попередня перевірка Linux: wheel встановився, CLI --version та CSV-звіт успішні; на Mac повторити |
-| CLI код 0 / 2 | заповнити після запуску |
-| CI Ubuntu / Windows / macOS | заповнити після PR |
-| 3 wheel artifacts | посилання після CI |
-| PR / Issues / тег v6.0.0 | посилання після merge |
+| macOS: `.venv/bin/python -m pytest` | **36 passed**, 0 failures |
+| `.venv/bin/python -m ruff check .` | **All checks passed!** |
+| `.venv/bin/python -m ruff format --check .` | **15 files already formatted** |
+| `.venv/bin/python -m build --wheel` | Зібрано `kzp_training-6.0.0-py3-none-any.whl` |
+| `.venv/bin/python scripts/verify_wheel.py` | Інсталяція в чистому venv, CLI `--version`, генерація звіту: **WHEEL CHECK: SUCCESS** |
+| CLI: позитивний сценарій | Звіт `reports/lab06_report.txt`, 9 записів, 8 тривалістю ≥45 хв, середній пульс 134.44, найдовше 70 хв; код **0** |
+| CLI: негативний сценарій | Відсутній `data/absent.csv`: повідомлення про помилку та **Exit code: 2** |
+| GitHub Actions: Python CI #2 | **Success**, Python 3.12 на Ubuntu, Windows і macOS, **3 jobs completed** |
+| Артефакти | **3 wheel-артефакти**: `kzp-python-ubuntu-latest-2`, `kzp-python-windows-latest-2`, `kzp-python-macos-latest-2` |
+| Pull Request | **#48**, `python/infra` → `main`, **Merged** |
+| Issues | **#42–#47**, усі **Closed** |
+| Реліз | версія `6.0.0`, Git-тег **v6.0.0**, `main` clean після merge |
+
+Посилання для перевірки:
+- Репозиторій: https://github.com/StanislavPavlovuch/kzp-bouchyk
+- Python-пакет: https://github.com/StanislavPavlovuch/kzp-bouchyk/tree/main/python
+- Workflow: https://github.com/StanislavPavlovuch/kzp-bouchyk/actions/workflows/python-ci.yml
+- PR #48: https://github.com/StanislavPavlovuch/kzp-bouchyk/pull/48
+- Git-тег: https://github.com/StanislavPavlovuch/kzp-bouchyk/tree/v6.0.0
+- Еталонний звіт: `python/tests/fixtures/expected_report.txt`
+- Повний Word/PDF-звіт містить 19 скриншотів, таблиці, результат CLI, відповіді на питання.
+
+| Issue | Зміна | Підтвердження |
+|---|---|---|
+| [#42](https://github.com/StanislavPavlovuch/kzp-bouchyk/issues/42) | Python-пакет, віртуальне середовище | `pyproject.toml`, структура |
+| [#43](https://github.com/StanislavPavlovuch/kzp-bouchyk/issues/43) | CSV і типізація | `loader.py`, pytest |
+| [#44](https://github.com/StanislavPavlovuch/kzp-bouchyk/issues/44) | Фільтр і агрегати | `analysis.py`, pytest |
+| [#45](https://github.com/StanislavPavlovuch/kzp-bouchyk/issues/45) | UTF-8 звіт і CLI | `reporting.py`, `cli.py`, коди 0/2 |
+| [#46](https://github.com/StanislavPavlovuch/kzp-bouchyk/issues/46) | Тести та Ruff | 36 passed, lint/format success |
+| [#47](https://github.com/StanislavPavlovuch/kzp-bouchyk/issues/47) | CI, wheel, документація | 3 ОС, 3 artifacts, PR #48 |
+
+Попередження Annotations про Node.js 20 у `actions/upload-artifact@v4` не вплинули на успішний результат: усі три jobs мають статус Success. Посилання на головну сторінку workflow наведено замість непідтвердженої адреси окремого run.
 
 ## 12. Академічна доброчесність
 
-Під час підготовки роботи використано ChatGPT як консультаційний інструмент.
-**Фактичний внесок ШІ на етапі чернетки:** аналіз вимог, пропозиція модульної
-структури, підготовка архіву конфігурації, коду та автоматичних тестів, допомога
-в пошуку помилок і структуризації документації. Студент визначає варіант,
-приймає архітектурні рішення, вивчає й перевіряє реалізацію, самостійно
-проводить локальне тестування, аналізує й підтверджує результати GitHub CI,
-коригує за необхідності код та відповідає за фінальний результат.
+Моя робота включала розроблення програми та роботу з програмним кодом у VS Code, його написання й редагування в межах проєкту, інтеграцію компонентів, внесення й перевірку змін, запуск тестів, контроль результатів та Git-операції. ChatGPT допомагав з аналізом вимог, структурою модулів, підготовкою варіантів коду, тестів і документації, пошуком помилок та перевіркою технічних рішень.
 
-Для фінальної версії звіту треба **зазначити реально виконані студентом зміни**,
-перелічити перевірені пропозиції та відхилені альтернативи й не стверджувати,
-що весь код написано без участі ШІ, якщо це не відповідає дійсності.
+Через підключений GitHub-інструмент було делеговано повторювані операції: створення Issues, оформлення Pull Request і супровід CI. Отримані результати перевірено на локальному середовищі й у репозиторії.
 
-Рольова таблиця: менеджер — Issue-план; розробник — алгоритм; валідатор —
-негативні тести; DevOps — CI; документатор — звіт; рецензент — перевірка коду.
+| Роль | Допоміжна функція | Фактичний результат |
+|---|---|---|
+| Manager | Декомпозиція вимог | Issues #42–#47 |
+| Developer | Пропозиції реалізації | loader, analysis, reporting, CLI |
+| Validator | Крайові випадки й негативні тести | 36 pytest |
+| DevOps | venv, Ruff, wheel, CI | 3 ОС: Success |
+| Reviewer | Модульні межі, помилки, відтворюваність | DataError, контракт звіту |
+| Documenter | README, REPORT, скриншоти | Матеріали для здачі |
+
+Прийнято модульну структуру, помилки з причинним ланцюгом, детермінований звіт і встановлення wheel у чистому venv. Не застосовано ручний розбір CSV через `split(',')`, небезпечне перезаписування вхідного файла та необов'язкове завдання із зірочкою щодо обробки великих CSV потоково.
 
 ## 13. Контрольні питання (тези для самостійного пояснення)
 
@@ -190,6 +210,4 @@ Python 3.12, pytest, Ruff, wheel, незалежна інсталяція та 3
 
 ## 14. Висновки
 
-Інфраструктура підготовлена для ЛР №6; в ЛР №7 додається об'єктна модель зі
-спадкуванням, не змінюючи зовнішній формат CSV та звіту. Остаточні результати
-тестів і CI вносяться лише після фактичного запуску.
+Лабораторну роботу №6 реалізовано і підтверджено: CSV із типізацією та валідацією, колекції, агрегування та відтворюваний UTF-8 звіт. На macOS пройшли 36 тестів, Ruff і перевірка wheel; GitHub CI виконав матрицю на трьох ОС з публікацією трьох артефактів. PR #48 злито в main, тег v6.0.0 опубліковано. Цей Python-пакет є основою для ЛР №7.
