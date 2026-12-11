@@ -1,0 +1,17 @@
+.venv/
+.venv-*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.tox/
+.nox/
+dist/
+build/
+*.egg-info/
+reports/*.txt
+!reports/.gitkeep
+.DS_Store
