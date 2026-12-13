@@ -4,6 +4,9 @@
 **Складність:** рівень 3. **Середовище:** macOS, VS Code; Python >=3.11.
 **Статус:** ЛР №6 виконана й перевірена на macOS: 36 passed, Ruff пройдено, wheel перевірено в чистому venv. PR #48 злитий до `main`, Issues #42–#47 закриті, тег `v6.0.0` опубліковано. Python CI #2: Success для Ubuntu, Windows і macOS; 3 wheel-артефакти.
 
+
+**Актуальна організація після зауваження викладача (13.12.2026):** цей пакет і лабораторні №6–7 ведуться в окремій довготривалій гілці [`python/main`](https://github.com/StanislavPavlovuch/kzp-bouchyk/tree/python/main); [`main`](https://github.com/StanislavPavlovuch/kzp-bouchyk/tree/main) містить тільки Java ЛР №1–5. Історичний PR #48 та тег `v6.0.0` створені до розділення: це архівні підтвердження виконання ЛР №6, а не інструкція повторно зливати Python у Java `main`. Для ЛР №7 — гілка `python/lab07` від `python/main` і PR до `python/main`.
+
 ## 1. Мета
 
 Побудувати Python-пакет для читання CSV, аналізу тренувань, створення
@@ -148,7 +151,7 @@ python scripts/verify_wheel.py
 
 Посилання для перевірки:
 - Репозиторій: https://github.com/StanislavPavlovuch/kzp-bouchyk
-- Python-пакет: https://github.com/StanislavPavlovuch/kzp-bouchyk/tree/main/python
+- Python-пакет: https://github.com/StanislavPavlovuch/kzp-bouchyk/tree/python/main/python
 - Workflow: https://github.com/StanislavPavlovuch/kzp-bouchyk/actions/workflows/python-ci.yml
 - PR #48: https://github.com/StanislavPavlovuch/kzp-bouchyk/pull/48
 - Git-тег: https://github.com/StanislavPavlovuch/kzp-bouchyk/tree/v6.0.0

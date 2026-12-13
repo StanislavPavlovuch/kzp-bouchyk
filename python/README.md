@@ -1,84 +1,60 @@
-# KZP — Python, варіант 2 «Спортивні тренування»
+# Python-проєкт КЗП — ЛР №6–7 (варіант №2, рівень 3)
 
-Один **Python-проєкт** для ЛР №6 та №7 у спільному Git-репозиторії `kzp-bouchyk`.
-Java (ЛР №1–5) залишається у корені `KZP/` з власними Maven і Java CI.
-Python зберігається в `KZP/python/` і використовує окремий CI-файл.
+**Це незалежна Python-реалізація в Git-гілці [`python/main`](https://github.com/StanislavPavlovuch/kzp-bouchyk/tree/python/main)**. Java ЛР №1–5 знаходяться в окремій гілці `main` того самого репозиторію. Код двох мов не змішується; для майбутньої ЛР №7 використовується **цей самий Python-проєкт**, як вимагає методичка.
 
-## Швидкий старт на Mac
-
-Розпакуйте вміст ZIP **усередину** `~/Documents/KZP/`, щоб поруч були `pom.xml` і `python/`.
-У VS Code відкрийте стару папку `KZP`, а не новий проєкт:
+## Запуск macOS / VS Code з наявної папки
 
 ```bash
 cd ~/Documents/KZP
+git fetch origin
+git switch python/main
+git pull --ff-only origin python/main
 bash setup_python.sh
 ```
 
-Ця команда створює `python/.venv`, установлює dev-залежності, запускає тести, Ruff,
-збирає та встановлює wheel у чисте середовище і формує `python/reports/lab06_report.txt`.
-Вона **не перемикає Git-гілки, не робить комітів, не переписує Java**.
+Python-пакет розміщений у `python/src/kzp_training/`, тести у `python/tests/`. `setup_python.sh` і `run_lab06.sh` запускаються з кореня `KZP/`. Додатковий репозиторій у `python/` **не створювати**.
 
-Повторний швидкий запуск:
+## Повторна перевірка
 
 ```bash
 cd ~/Documents/KZP
 bash run_lab06.sh
-```
-
-## Вручну для перевірки й захисту
-
-```bash
-cd ~/Documents/KZP/python
+cd python
 source .venv/bin/activate
 python -m pytest
 python -m ruff check .
 python -m ruff format --check .
 python -m build --wheel
 python scripts/verify_wheel.py
-python -m kzp_training.cli --version
 python -m kzp_training.cli data/training.csv reports/lab06_report.txt
-echo $?
 ```
 
-Після `pip install -e '.[dev]'` доступна також команда `kzp-training`.
+Результати ЛР №6 (збережені в [REPORT](REPORT.md)): **36 pytest passed, Ruff success, wheel OK, коректний CLI 0/2, GitHub Actions на Ubuntu / Windows / macOS, 3 wheel-артефакти**. Код ЛР №6 виконано до розділення гілок, історичні підтвердження залишилися: [PR #48](https://github.com/StanislavPavlovuch/kzp-bouchyk/pull/48), [PR #49](https://github.com/StanislavPavlovuch/kzp-bouchyk/pull/49), Issues #42–#47, тег `v6.0.0`.
 
-## Модулі
+## Компоненти
 
-- `loader.py`: `csv.DictReader`, UTF-8, типізація, перевірка полів і `DataError`.
-- `analysis.py`: список, словник, множина, comprehensions, фільтр і статистика.
-- `reporting.py`: детермінований текст, `Path.open`, `with` і UTF-8.
-- `errors.py`: контекст помилок.
-- `cli.py`: два шляхи, `--version`, статус 0/2.
-- `tests/`: позитивні, негативні, регресійні та CLI-тести.
-- `scripts/verify_wheel.py`: встановлення wheel у незалежне тимчасове venv.
+- `loader.py`: `csv.DictReader`, типізація `TrainingRow`, валідація, `DataError`.
+- `analysis.py`: фільтрація, агрегати та колекції, середній пульс, найдовше тренування.
+- `reporting.py`: детермінований UTF-8 звіт.
+- `cli.py`: запуск із двома шляхами, `--version`, коди 0 та 2.
+- `tests/`: `pytest` для правильного, граничного й помилкового введення.
+- `scripts/verify_wheel.py`: встановлення зібраного пакета в нове ізольоване venv.
 
-## CSV і результати
+Контрольні дані: `python/data/training.csv`; 9 записів, 8 тренувань тривалістю від 45 хв; середній пульс **134.44**, найдовше **70 хв**. Довгі назви з комами, лапками та багаторядковістю зберігаються.
 
-Файл `python/data/training.csv`: `date,kind,duration,distance,pulse`.
-На прикладі 9 записів: 8 тренувань від 45 хв включно, середній пульс 134.44,
-найдовше тренування 70 хв. Суми дистанцій формуються за всіма 9 записами.
-Для порожнього CSV використовується явне правило: 0 записів та `немає даних`.
-Текст із комами, лапками та переносами записується через `csv`, а у звіті екранується.
+## Незалежні гілки та CI
 
-## GitHub та 3-й рівень
+| Гілка | Призначення | CI |
+|---|---|---|
+| [`main`](https://github.com/StanislavPavlovuch/kzp-bouchyk/tree/main) | Java ЛР №1–5 | `.github/workflows/ci.yml` |
+| [`python/main`](https://github.com/StanislavPavlovuch/kzp-bouchyk/tree/python/main) | Python ЛР №6–7 | `.github/workflows/python-ci.yml` |
 
-Робочий процес: з `main` створюється гілка `python/infra`, оформлюються Issues до
-реалізації, перевіряється green CI, згодом гілка `python/lab06` → PR до `main` →
-merge → тег `v6.0.0` на `main`. Фактичні номери Issues/PR і CI-посилання вносяться
-лише після їх створення. **Не створюй окремий Git-репозиторій усередині `python/`.**
+**Для ЛР №7:** початкова точка `python/main`, робоча гілка `python/lab07`, PR до `python/main` (ніколи не до Java `main`). Новий репозиторій не потрібен. Не зливайте `python/main` у `main`: це різні проєкти.
 
-Матриця `.github/workflows/python-ci.yml`: Ubuntu, Windows, macOS (Python 3.12),
-pytest, ruff, wheel, запуск встановленого CLI та artifacts.
+При перемиканні між гілками в папці `KZP` спочатку перевірте `git status`. Python `.venv` не комітиться; при необхідності відновлюється командою `bash setup_python.sh`.
 
-## ЛР №7
+## Документи
 
-Після приймання ЛР №6 розширюємо цей **самий** пакет моделями `Training`, `Running`,
-`Cycling`, `@property`, `@dataclass(frozen=True)` та поліморфним `load()`.
-Зберігаємо CSV і байтову відповідність тексту звіту через `tests/fixtures/expected_report.txt`.
-
-## Академічна доброчесність
-
-Внесок ШІ та перевірки фіксуються фактично в `REPORT.md`. Не вказувати непройдені
-перевірки, неіснуючі Issues чи непроведений особисто рев'ю кодової бази.
-
-Список точних екранів для звіту: [`SCREENSHOTS_LAB06.md`](SCREENSHOTS_LAB06.md).
+- [REPORT.md](REPORT.md) — повний фактичний звіт ЛР №6;
+- [ISSUES_AND_PR.md](ISSUES_AND_PR.md) — історія виконання й порядок роботи ЛР №7;
+- [SCREENSHOTS_LAB06.md](SCREENSHOTS_LAB06.md) — архівна інструкція щодо скриншотів.
