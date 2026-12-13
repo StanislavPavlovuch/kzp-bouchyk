@@ -1,12 +1,14 @@
-# KZP
+# КЗП — Java (ЛР №1–5)
 
-Лабораторні роботи з дисципліни «Кросплатформні засоби програмування».
+Лабораторні роботи з дисципліни «Кросплатформні засоби програмування», варіант 2 «Спортивні тренування».
+
+**Важливо:** ця основна гілка `main` містить **тільки Java-проєкт** (Java 21, Maven, JUnit, SpotBugs). Python ЛР №6–7 винесено в **[окрему мовну гілку `python/main`](https://github.com/StanislavPavlovuch/kzp-bouchyk/tree/python/main)** зі своїми файлами, тестами й Python CI. Це незалежні навчальні проєкти; їхній вихідний код не слід зливати в одну гілку. Історія виконання Java ЛР №1–5, коміти, PR, Issues і теги збережені.
 
 [![Java CI](https://github.com/StanislavPavlovuch/kzp-bouchyk/actions/workflows/ci.yml/badge.svg)](https://github.com/StanislavPavlovuch/kzp-bouchyk/actions/workflows/ci.yml)
 
 ## Організація репозиторію
 
-Основна стабільна гілка:
+Основна стабільна гілка **Java**:
 
 ```text
 main
@@ -22,7 +24,7 @@ java/lab04
 java/lab05
 ```
 
-Зміни додаються до `main` через Pull Request.
+Зміни Java додаються до `main` через Pull Request. Зміни Python виконуються у гілках від `python/main` та надходять до **`python/main`**, а не до `main`.
 
 ## Java
 
@@ -456,7 +458,7 @@ java -cp target/maven-actions-hello-4.0.0-all.jar ua.lpnu.kzp.setup.TrainingStre
 2026-09-10,8.5,45,Біг,152
 ```
 
-Останній навчальний запис містить кому, подвійні лапки й перенесення рядка всередині поля `вид`. Цей запис залишається **одним логічним CSV-записом** після round-trip. Текстове кодування — UTF-8, роздільники записів — канонічні `CRLF` на всіх трьох ОС; парсер також читає `LF` і `CR`. Приклад повного файла: `data/lab05_training_records.csv`. Також підготовлено `data/lab06_python_input.csv` з англомовними назвами стовпців для майбутньої ЛР6; це окремий вхідний набір, а не заміна Java-експортера.
+Останній навчальний запис містить кому, подвійні лапки й перенесення рядка всередині поля `вид`. Цей запис залишається **одним логічним CSV-записом** після round-trip. Текстове кодування — UTF-8, роздільники записів — канонічні `CRLF` на всіх трьох ОС; парсер також читає `LF` і `CR`. Приклад повного файла: `data/lab05_training_records.csv`. Python-набір даних розміщений виключно на окремій гілці `python/main`; це не частина Java-проєкту.
 
 ### Встановлення та перевірки macOS/Linux
 
@@ -498,4 +500,4 @@ java -cp target/maven-actions-hello-5.0.0-all.jar ua.lpnu.kzp.setup.TrainingStre
 - [CI #55](https://github.com/StanislavPavlovuch/kzp-bouchyk/actions/runs/47188243285) — success на Ubuntu, Windows і macOS; артефакти `jar-ubuntu-latest-55`, `jar-windows-latest-55`, `jar-macos-latest-55`.
 - Після merge — анотований тег `v5.0.0`.
 
-**Наступний Python-блок:** ЛР6 очікує заголовок `date,kind,duration,distance,pulse`. Підготовлений без втрати даних `data/lab06_python_input.csv` можна використати як вхідний набір Python-проєкту; Java-експортер і попередні дані залишаються незмінними.
+**Незалежний Python-проєкт:** ЛР №6 уже виконано, а ЛР №7 продовжується на гілці [`python/main`](https://github.com/StanislavPavlovuch/kzp-bouchyk/tree/python/main). Там є окремі `python/data/training.csv`, `pyproject.toml`, pytest/Ruff, wheel і Python CI. Java-звіт і формати ЛР №1–5 не змінені.
