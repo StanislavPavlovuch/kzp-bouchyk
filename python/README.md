@@ -31,6 +31,10 @@ python -m kzp_training.cli data/training.csv reports/lab06_report.txt
 
 Результати ЛР №6 (збережені в [REPORT](REPORT.md)): **36 pytest passed, Ruff success, wheel OK, коректний CLI 0/2, GitHub Actions на Ubuntu / Windows / macOS, 3 wheel-артефакти**. Код ЛР №6 виконано до розділення гілок, історичні підтвердження залишилися: [PR #48](https://github.com/StanislavPavlovuch/kzp-bouchyk/pull/48), [PR #49](https://github.com/StanislavPavlovuch/kzp-bouchyk/pull/49), Issues #42–#47, тег `v6.0.0`.
 
+## Єдине завершення рядків на всіх ОС
+
+Кореневий `.gitattributes` має правило `* text=auto eol=lf`; тому контрольний CSV з багаторядковими полями однаково читається на Windows, Linux і macOS без вставленого `\r`. Це необхідно для точного `pytest` та байт-у-байт звіту.
+
 ## Компоненти
 
 - `loader.py`: `csv.DictReader`, типізація `TrainingRow`, валідація, `DataError`.
