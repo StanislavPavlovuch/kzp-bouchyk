@@ -21,3 +21,7 @@ git switch -c python/lab07
 ```
 
 Вносьте зміни **лише до Python-пакета**. Після `pytest`, Ruff і збірки wheel відкрийте PR `python/lab07` → **`python/main`**. Python CI повинен пройти на трьох ОС. Жодних PR Python-гілки в Java `main`.
+
+## ЛР №7
+Issues #51–#56 відкриті для окремої гілки python/lab07. PR спрямовується до python/main.
+Детальна таблиця: REPORT.md; інструкція доказів — SCREENSHOTS_LAB07.md.

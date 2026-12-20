@@ -7,6 +7,7 @@ import pytest
 
 from kzp_training.errors import DataError
 from kzp_training.loader import load_records
+from kzp_training.models import Running
 
 SAMPLE = Path(__file__).resolve().parents[1] / "data" / "training.csv"
 HEADER = "date,kind,duration,distance,pulse\n"
@@ -23,14 +24,8 @@ def test_valid_csv_contains_nine_typed_records_and_multiline_kind() -> None:
     """Перевіряє 9 записів з попередньої Java-лабораторної."""
     records = load_records(SAMPLE)
     assert len(records) == 9
-    assert records[0] == {
-        "date": date(2026, 9, 10),
-        "kind": "Біг",
-        "duration": 45,
-        "distance": 8.5,
-        "pulse": 152,
-    }
-    assert records[-1]["kind"] == 'Біг, "інтервали"\nранковий'
+    assert records[0] == Running(date(2026, 9, 10), "Біг", 45, 8.5, 152)
+    assert records[-1].kind == 'Біг, "інтервали"\nранковий'
 
 
 @pytest.mark.parametrize("body", ["", HEADER])
@@ -94,3 +89,19 @@ def test_invalid_utf8_is_rejected(tmp_path: Path) -> None:
     path.write_bytes(HEADER.encode("utf-8") + b"\xff")
     with pytest.raises(DataError, match="прочитати CSV"):
         load_records(path)
+
+
+def test_lab07_control_cases() -> None:
+    """Шість записів містять дубль, обидва підтипи та нуль."""
+    from kzp_training.models import Cycling, Training
+
+    records = load_records(SAMPLE.with_name("lab07_cases.csv"))
+    assert len(records) == 6
+    assert records[0] == records[1] and records[0] is not records[1]
+    assert isinstance(records[0], Running)
+    assert isinstance(records[2], Cycling)
+    assert records[3].duration == 0
+    assert type(records[4]) is Training
+    assert load_records(SAMPLE.with_name("lab07_empty.csv")) == []
+    with pytest.raises(DataError, match="рядок 2"):
+        load_records(SAMPLE.with_name("lab07_invalid.csv"))

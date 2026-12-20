@@ -56,4 +56,13 @@ def test_version_is_read_from_installed_metadata() -> None:
     """Номер версії не дублюється у вихідному коді."""
     result = run_cli("--version")
     assert result.returncode == 0
-    assert "6.0.0" in result.stdout
+    assert "7.0.0" in result.stdout
+
+
+def test_cli_show_load_preserves_golden_report(tmp_path: Path) -> None:
+    """Додатковий показник не змінює старого звіту."""
+    target = tmp_path / "report.txt"
+    completed = run_cli(str(SAMPLE), str(target), "--show-load")
+    assert completed.returncode == 0
+    assert "Навантаження за видами" in completed.stdout
+    assert target.read_bytes() == (ROOT / "tests/fixtures/expected_report.txt").read_bytes()
