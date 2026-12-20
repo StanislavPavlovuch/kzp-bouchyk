@@ -4,21 +4,11 @@ import csv
 import re
 from datetime import date
 from pathlib import Path
-from typing import TypedDict
 
 from .errors import DataError
+from .models import Cycling, Running, Training
 
 REQUIRED_FIELDS = ("date", "kind", "duration", "distance", "pulse")
-
-
-class TrainingRow(TypedDict):
-    """Один нормалізований запис ЛР №6; база для моделей ЛР №7."""
-
-    date: date
-    kind: str
-    duration: int
-    distance: float
-    pulse: int
 
 
 def _text(row: dict[str, str | None], field: str, line: int) -> str:
@@ -45,8 +35,8 @@ def _number(row: dict[str, str | None], field: str, line: int, *, integer: bool)
     return number
 
 
-def _parse_row(row: dict[str | None, str | list[str] | None], line: int) -> TrainingRow:
-    """Повертає типізований запис, зберігаючи CSV-текст виду спорту."""
+def _parse_row(row: dict[str | None, str | list[str] | None], line: int) -> Training:
+    """Повертає об’єкт, зберігаючи CSV-текст виду спорту."""
     if None in row:
         raise DataError("у записі є зайві поля", row_number=line)
     values = {str(key): value for key, value in row.items()}
@@ -58,22 +48,30 @@ def _parse_row(row: dict[str | None, str | list[str] | None], line: int) -> Trai
     except ValueError as error:
         raise DataError("некоректна календарна дата", row_number=line, field="date") from error
     kind = _text(values, "kind", line)
-    return {
-        "date": parsed_date,
-        "kind": kind,
-        "duration": _number(values, "duration", line, integer=True),
-        "distance": _number(values, "distance", line, integer=False),
-        "pulse": _number(values, "pulse", line, integer=True),
-    }
+    # Вибір підтипу відбувається лише на межі завантаження.
+    normalized = kind.casefold()
+    if normalized == "біг" or normalized.startswith("біг,"):
+        model = Running
+    elif normalized == "велосипед":
+        model = Cycling
+    else:
+        model = Training
+    return model(
+        parsed_date,
+        kind,
+        _number(values, "duration", line, integer=True),
+        _number(values, "distance", line, integer=False),
+        _number(values, "pulse", line, integer=True),
+    )
 
 
-def load_records(path: Path) -> list[TrainingRow]:
-    """Читає CSV з DictReader у UTF-8 та повертає список типізованих записів.
+def load_records(path: Path) -> list[Training]:
+    """Читає CSV з DictReader у UTF-8 та повертає список об’єктів Training.
 
     Порожній фізичний файл або файл лише із заголовком дає [].
     Для рядка з пропущеним значенням чи зіпсованими лапками виникає DataError.
     """
-    records: list[TrainingRow] = []
+    records: list[Training] = []
     try:
         with path.open("r", encoding="utf-8", newline="") as source:
             reader = csv.DictReader(source, strict=True)
@@ -95,5 +93,5 @@ def load_records(path: Path) -> list[TrainingRow]:
     except (OSError, UnicodeError) as error:
         raise DataError(f"не вдалося прочитати CSV '{path}': {error}") from error
     except csv.Error as error:
-        raise DataError(f"пошкоджений CSV: {error}") from error
+        raise DataError(f"пошкоджений CSV: {error}", row_number=reader.line_num) from error
     return records

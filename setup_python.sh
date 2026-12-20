@@ -2,8 +2,8 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT="$ROOT/python"
-if [[ ! -f "$ROOT/pom.xml" || ! -f "$PROJECT/pyproject.toml" ]]; then
-  echo 'ПОМИЛКА: архів треба розпакувати у вже наявну папку ~/Documents/KZP (поряд із pom.xml).' >&2
+if [[ ! -f "$PROJECT/pyproject.toml" ]]; then
+  echo 'ПОМИЛКА: відкрийте Python-гілку у папці ~/Documents/KZP.' >&2
   exit 2
 fi
 PY=""
@@ -29,8 +29,8 @@ PYTHON="$PROJECT/.venv/bin/python"
 "$PYTHON" -m pip install -e '.[dev]'
 echo '==> Тести'
 "$PYTHON" -m pytest
-echo '==> Автоматичне форматування Ruff (разово, перед комітом)'
-"$PYTHON" -m ruff format .
+echo '==> Перевірка форматування Ruff'
+"$PYTHON" -m ruff format --check .
 echo '==> Ruff перевірки'
 "$PYTHON" -m ruff check .
 "$PYTHON" -m ruff format --check .
@@ -42,8 +42,8 @@ rm -f dist/kzp_training-*.whl
 echo '==> Установлення wheel у чисте середовище'
 "$PYTHON" scripts/verify_wheel.py
 echo '==> Запуск демонстрації'
-"$PYTHON" -m kzp_training.cli data/training.csv reports/lab06_report.txt
-cat reports/lab06_report.txt
+"$PYTHON" -m kzp_training.cli data/training.csv reports/lab07_report.txt --show-load
+cat reports/lab07_report.txt --show-load
 echo '==> Git-стан (без автоматичних комітів чи перемикання гілок)'
 git -C "$ROOT" status --short || true
-echo 'ГОТОВО: Python-інфраструктура і ЛР №6 перевірені локально.'
+echo 'ГОТОВО: Python-інфраструктура і ЛР №7 перевірені локально.'

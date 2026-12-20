@@ -1,44 +1,33 @@
 """Функції аналітики спортивних тренувань без введення-виведення."""
 
-from typing import TypedDict
+from collections import defaultdict
+from collections.abc import Iterable
 
-from .loader import TrainingRow
+from .models import Loadable, Summary, Training, TrainingSnapshot
 
 MINIMUM_DURATION = 45
 NUMERIC_METRICS = frozenset({"duration", "distance", "pulse"})
 
 
-class Summary(TypedDict):
-    """Структурований підсумок для детермінованого файлового звіту."""
-
-    count: int
-    selected_count: int
-    kinds: list[str]
-    totals_by_kind: dict[str, float]
-    average_pulse: float | None
-    longest: TrainingRow | None
-
-
 def select_long_trainings(
-    records: list[TrainingRow], *, minimum_duration: int = MINIMUM_DURATION
-) -> list[TrainingRow]:
+    records: list[Training], *, minimum_duration: int = MINIMUM_DURATION
+) -> list[Training]:
     """Відбирає тренування від 45 хвилин включно без зміни оригіналу."""
     if minimum_duration < 0:
         raise ValueError("Мінімальна тривалість не може бути від'ємною")
-    return [record for record in records if record["duration"] >= minimum_duration]
+    return [record for record in records if record.duration >= minimum_duration]
 
 
-def totals_by_kind(records: list[TrainingRow]) -> dict[str, float]:
+def totals_by_kind(records: list[Training]) -> dict[str, float]:
     """Сумує дистанції за видом спорту; ключі відсортовано."""
-    kinds = sorted({record["kind"] for record in records})
+    kinds = sorted({record.kind for record in records})
     return {
-        kind: sum(record["distance"] for record in records if record["kind"] == kind)
-        for kind in kinds
+        kind: sum(record.distance for record in records if record.kind == kind) for kind in kinds
     }
 
 
 def sum_metrics(
-    records: list[TrainingRow],
+    records: list[Training],
     *metrics: str,
     minimum_duration: int = 0,
     **labels: str,
@@ -56,24 +45,33 @@ def sum_metrics(
         label = labels.get(metric, metric)
         if label in result:
             raise ValueError(f"Повторена назва метрики: {label}")
-        result[label] = sum(float(record[metric]) for record in selected)
+        result[label] = sum(float(getattr(record, metric)) for record in selected)
     return result
 
 
-def make_summary(records: list[TrainingRow]) -> Summary:
-    """Повертає відбір, групи, множину, середній пульс і найдовше тренування."""
-    kinds = sorted({record["kind"] for record in records})
-    ordered_by_duration = sorted(
-        records,
-        key=lambda record: (-record["duration"], record["date"], record["kind"]),
-    )
-    return {
-        "count": len(records),
-        "selected_count": len(select_long_trainings(records)),
-        "kinds": kinds,
-        "totals_by_kind": totals_by_kind(records),
-        "average_pulse": (
-            sum(record["pulse"] for record in records) / len(records) if records else None
+def loads_by_kind(records: Iterable[Loadable]) -> dict[str, float]:
+    """Підсумовує навантаження за видом через спільний протокол."""
+    totals: dict[str, float] = defaultdict(float)
+    for record in records:
+        totals[record.kind] += record.load()
+    return dict(sorted(totals.items()))
+
+
+def make_summary(records: list[Training]) -> Summary:
+    """Створює незмінний підсумок з історичними й новими показниками."""
+    kinds = tuple(sorted({record.kind for record in records}))
+    ordered = sorted(records, key=lambda record: (-record.duration, record.date, record.kind))
+    longest = ordered[0] if ordered else None
+    return Summary(
+        count=len(records),
+        selected_count=len(select_long_trainings(records)),
+        kinds=kinds,
+        totals_by_kind=tuple(totals_by_kind(records).items()),
+        average_pulse=sum(record.pulse for record in records) / len(records) if records else None,
+        longest=(
+            TrainingSnapshot(longest.date, longest.kind, longest.duration)
+            if longest is not None
+            else None
         ),
-        "longest": ordered_by_duration[0] if ordered_by_duration else None,
-    }
+        loads_by_kind=tuple(loads_by_kind(records).items()),
+    )

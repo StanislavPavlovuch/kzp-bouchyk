@@ -11,23 +11,21 @@ from kzp_training.analysis import (
     sum_metrics,
     totals_by_kind,
 )
-from kzp_training.loader import TrainingRow, load_records
+from kzp_training.loader import load_records
+from kzp_training.models import Running, Summary, Training
 
 SAMPLE = Path(__file__).resolve().parents[1] / "data" / "training.csv"
 
 
-def rows() -> list[TrainingRow]:
+def rows() -> list[Training]:
     """Повертає перевірні вихідні CSV-дані."""
     return load_records(SAMPLE)
 
 
 def test_duration_filter_includes_45_and_excludes_44() -> None:
     """Граница 45 хв включна."""
-    example = [
-        {"date": date(2026, 9, 1), "kind": "Біг", "duration": n, "distance": 2.0, "pulse": 120}
-        for n in (44, 45, 46)
-    ]
-    assert [row["duration"] for row in select_long_trainings(example)] == [45, 46]
+    example = [Running(date(2026, 9, 1), "Біг", n, 2.0, 120) for n in (44, 45, 46)]
+    assert [row.duration for row in select_long_trainings(example)] == [45, 46]
 
 
 def test_filter_keeps_original_list_and_does_not_edit_input() -> None:
@@ -54,34 +52,24 @@ def test_grouped_distances_preserve_duplicates_and_sorted_keys() -> None:
 def test_summary_includes_average_and_longest_training() -> None:
     """Пульс обчислюється за всіма 9, а найдовший має 70 хв."""
     summary = make_summary(rows())
-    assert summary["count"] == 9
-    assert summary["selected_count"] == 8
-    assert summary["average_pulse"] == pytest.approx(134.4444444444)
-    assert summary["longest"]["duration"] == 70
-    assert summary["longest"]["kind"] == "Силове тренування"
-    assert len(summary["kinds"]) == 7
+    assert summary.count == 9
+    assert summary.selected_count == 8
+    assert summary.average_pulse == pytest.approx(134.4444444444)
+    assert summary.longest.duration == 70
+    assert summary.longest.kind == "Силове тренування"
+    assert len(summary.kinds) == 7
 
 
 def test_empty_contract() -> None:
     """Для порожнього входу немає ділення на нуль і не вигадується максимум."""
     result = make_summary([])
-    assert result == {
-        "count": 0,
-        "selected_count": 0,
-        "kinds": [],
-        "totals_by_kind": {},
-        "average_pulse": None,
-        "longest": None,
-    }
+    assert result == Summary(0, 0, (), (), None, None, ())
 
 
 def test_earlier_date_wins_on_equal_duration() -> None:
     """У разі однакової тривалості застосовується стабільний додатковий ключ."""
-    items = [
-        {"date": date(2026, 9, d), "kind": "Біг", "duration": 50, "distance": 1.0, "pulse": 120}
-        for d in (12, 10)
-    ]
-    assert make_summary(items)["longest"]["date"] == date(2026, 9, 10)
+    items = [Running(date(2026, 9, d), "Біг", 50, 1.0, 120) for d in (12, 10)]
+    assert make_summary(items).longest.date == date(2026, 9, 10)
 
 
 def test_default_args_kwargs_and_named_metric_labels() -> None:

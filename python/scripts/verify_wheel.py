@@ -34,8 +34,27 @@ def main() -> None:
             str(ROOT / "data" / "training.csv"),
             str(generated),
         )
-        if "Усього записів: 9" not in generated.read_text(encoding="utf-8"):
-            raise SystemExit("Установлений wheel не сформував очікуваний звіт")
+        expected = ROOT / "tests" / "fixtures" / "expected_report.txt"
+        if generated.read_bytes() != expected.read_bytes():
+            raise SystemExit("Установлений wheel не сформував ідентичний звіт")
+        bad_output = Path(temp) / "invalid.txt"
+        bad = subprocess.run(
+            [
+                str(python),
+                "-m",
+                "kzp_training.cli",
+                str(ROOT / "data" / "lab07_invalid.csv"),
+                str(bad_output),
+            ],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        if bad.returncode != 2 or "рядок 2" not in bad.stderr or bad_output.exists():
+            raise SystemExit(f"Помилковий сценарій wheel: {bad.returncode} {bad.stderr}")
+        print("CLI ERROR CASE: exit 2")
+        print("REPORT COMPATIBILITY: SUCCESS")
     print("WHEEL CHECK: SUCCESS")
 
 
