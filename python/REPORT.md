@@ -45,10 +45,10 @@ models — сутності та протокол; loader — CSV, конвер�
 Контроль: cmp reports/lab07_report.txt tests/fixtures/expected_report.txt; pytest перевіряє тотожність байтів. Заголовок «ЛР №6» навмисно залишено у TXT як частину контракту. Навантаження за видами окремо: біг 147.60, велосипед 197.00, інтервальний біг 66.74, йога 27.60, плавання 64.00, силове 115.50, ходьба 53.10 умовних одиниць.
 
 ## 9. Інфраструктура
-pyproject.toml: setuptools/wheel, dev pytest/ruff/build, entry point kzp-training, версія 7.0.0. Локально pytest та Ruff пройдено. CI конфігурація запускає pytest, Ruff, wheel, встановлення в чистий venv і перевірку успішного та помилкового CLI на трьох ОС. Результати CI та тег фіксуються після проходження перевірок.
+pyproject.toml: setuptools/wheel, dev pytest/ruff/build, entry point kzp-training, версія 7.0.0. Локально pytest та Ruff пройдено. CI конфігурація запускає pytest, Ruff, wheel, встановлення в чистий venv і перевірку успішного та помилкового CLI на трьох ОС. CI [#11](https://github.com/StanislavPavlovuch/kzp-bouchyk/actions/runs/50629034308) — Success на Ubuntu, Windows та macOS; опубліковано три wheel-артефакти. Wheel kzp_training-7.0.0-py3-none-any.whl перевірено в чистому venv; CLI 0/2, REPORT COMPATIBILITY: SUCCESS. Git-тег v7.0.0 потрібно опублікувати після merge.
 
 ## 10. Issues та Pull Request
-Робоча гілка python/lab07, база python/main, Java main не змінюється.
+Робоча гілка python/lab07, база python/main, Java main не змінюється. [Pull Request #57](https://github.com/StanislavPavlovuch/kzp-bouchyk/pull/57).
 | Issue | Зміна | Перевірка |
 |---|---|---|
 | #51 | Training, спеціальні методи | test_special_methods_and_equality |
